@@ -19,7 +19,7 @@ Releases are published to two registries by the GitHub Actions workflow at `.git
 - npm: [`@apify/apify-openclaw-plugin`](https://www.npmjs.com/package/@apify/apify-openclaw-plugin)
 - ClawHub: [`@apify/apify-openclaw-plugin`](https://clawhub.ai/plugins/@apify/apify-openclaw-plugin) (org: `apify`)
 
-The workflow triggers when a GitHub **release** is published (creating a tag alone is not enough). It needs three repo secrets configured: `APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN` (commit the version bump back), `NPM_TOKEN` (publish to npm), `CLAWHUB_TOKEN` (publish to ClawHub).
+The workflow triggers when a GitHub **release** is published (creating a tag alone is not enough). It commits the version bump back with an Apify Open Source Release Bot token from `apify/actions/get-github-app-token`, which `.github/app-token-policy.yaml` allows, and needs two repo secrets configured: `NPM_TOKEN` (publish to npm), `CLAWHUB_TOKEN` (publish to ClawHub).
 
 ### Step 1 — Bump openclaw to the latest version (separate PR)
 

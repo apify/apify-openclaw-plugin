@@ -1,6 +1,6 @@
 name: Release & Publish to npm and ClawHub
 
-# Started by `release-published.yml`, so that it runs from main and can use the environment that holds the token.
+# Started by `release-published.yml`, so that it runs from main, which the app token policy (.github/app-token-policy.yaml) requires.
 on:
   workflow_dispatch:
     inputs:
@@ -15,8 +15,8 @@ on:
         default: main
 
 permissions:
-  id-token: write
-  contents: write
+  id-token: write # npm trusted publishing and provenance, and get-github-app-token.
+  contents: read
 
 jobs:
   release:
@@ -42,7 +42,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
 
@@ -127,13 +126,22 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Get Open Source Release Bot token
+        if: steps.version_check.outputs.needs_bump == 'true'
+        id: app-token
+        uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+        with:
+          app: apify-open-source-release-bot
+          permissions: |
+            contents: write
+
       - name: Commit version bump
         if: steps.version_check.outputs.needs_bump == 'true'
         uses: apify/actions/signed-commit@v1.1.2
         with:
           message: "chore(release): v${{ env.VERSION }} [skip ci]"
           add: 'package.json package-lock.json'
-          github-token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          github-token: ${{ steps.app-token.outputs.token }}
           branch: ${{ inputs.target-branch }}
 
       - name: Publish to npm
