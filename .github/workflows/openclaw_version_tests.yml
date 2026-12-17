@@ -117,6 +117,17 @@ jobs:
             install_flags+=("--accept-capabilities")
           fi
 
+          # OpenClaw 2026.11.5 made ClawHub the default source for bare package
+          # specs. Our ClawHub artifact is published under the id `apify` (see
+          # scripts/publish-clawhub.mjs), not the manifest id, so `plugins inspect
+          # "$PLUGIN_ID"` would miss it. Prefix the published spec with `npm:` to
+          # pin the npm release this job tests. Versions whose help has no `npm:`
+          # install from npm by default and keep the bare spec; the PR tarball is
+          # a path and must never get the prefix.
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]] && grep -q -- 'npm:' <<<"$install_help"; then
+            PLUGIN_SPEC="npm:$PLUGIN_SPEC"
+          fi
+
           echo "::group::openclaw plugins install $PLUGIN_SPEC ${install_flags[*]}"
           npx --no-install openclaw plugins install "$PLUGIN_SPEC" "${install_flags[@]}"
           echo "::endgroup::"
