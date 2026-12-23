@@ -2,6 +2,9 @@
   "id": "apify-openclaw-plugin",
   "name": "Apify",
   "description": "Universal web scraping and data extraction via Apify — scrape any platform using 20k+ Actors across social media, maps, search, e-commerce, and more.",
+  "homepage": "https://apify.com",
+  "privacyPolicyUrl": "https://docs.apify.com/legal/privacy-policy",
+  "termsOfServiceUrl": "https://docs.apify.com/legal/general-terms-and-conditions",
   "contracts": {
     "tools": ["apify"]
   },
